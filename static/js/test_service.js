@@ -2,6 +2,10 @@
  * static/js/test_service.js
  * Clean vanilla JavaScript handling AI Auto-generation, manual Generate/Regenerate,
  * and Tag/Chip management for the Laboratory Test Service create/edit workflow.
+ *
+ * NOTE: the price import / export / retry workflow lives inside
+ * templates/test_service.html (list page). It was removed from this file
+ * to avoid duplicated listeners and outdated response keys.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -32,15 +36,15 @@ function initTestFormWorkflow() {
   // Smart condition for Auto-Generation
   function canTriggerAutoGenerate() {
     if (isEditMode) return false;
-    
+
     const name = nameInput ? nameInput.value.trim() : '';
     const price = priceInput ? priceInput.value.trim() : '';
     const duration = durationInput ? durationInput.value.trim() : '';
     const sample = sampleInput ? sampleInput.value.trim() : '';
 
-    // 1. Name (>3 chars) and Price are strictly required
+    // 1. Name (>= 3 chars) and Price are strictly required
     const hasCoreRequirements = name.length >= 3 && price !== '' && parseFloat(price) > 0;
-    
+
     // 2. If the user manually wrote duration or sample type, skip auto-generation to respect manual input
     const userWroteExtra = duration !== '' || sample !== '';
 
@@ -326,10 +330,17 @@ function initTagInput(containerId, textInputId, inputName) {
   const textInput = document.getElementById(textInputId);
   if (!container || !textInput) return;
 
+  // Event delegation: one listener on the container handles the remove
+  // button of ALL chips (server-rendered ones and ones added later by JS).
   container.addEventListener('click', (e) => {
-    if (!e.target.classList.contains('tag-chip-remove')) {
-      textInput.focus();
+    const removeBtn = e.target.closest('.tag-chip-remove');
+    if (removeBtn) {
+      e.stopPropagation();
+      const chip = removeBtn.closest('.tag-chip');
+      if (chip) chip.remove();
+      return;
     }
+    textInput.focus();
   });
 
   textInput.addEventListener('keydown', (e) => {
@@ -374,11 +385,8 @@ function addTag(containerId, inputName, text) {
     <input type="hidden" name="${inputName}" value="${escapeHtml(text)}">
     <button type="button" class="tag-chip-remove" title="حذف">&times;</button>
   `;
-
-  chip.querySelector('.tag-chip-remove').addEventListener('click', (e) => {
-    e.stopPropagation();
-    chip.remove();
-  });
+  // No per-chip click listener here: removal is handled by the
+  // delegated listener in initTagInput().
 
   const textInput = container.querySelector('.tag-input-field');
   if (textInput) {

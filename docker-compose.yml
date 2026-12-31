@@ -57,7 +57,7 @@ services:
       - internal
 
   waha1:
-    image: devlikeapro/waha:latest-2026.9.2
+    image: devlikeapro/waha:latest-2026.11.1
     container_name: adam-waha1
     restart: always
     shm_size: '2gb'

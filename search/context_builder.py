@@ -107,8 +107,7 @@ class ContextBuilder:
                 f"Aliases: {aliases_text}\n"
                 f"Description: {lab.description or 'Not available'}\n"
                 f"general_price_max: {general_price_max}\n"
-                f"general_price_min: {general_price_min}\n"
-                f"justice_price (DB field: el_adel_price): {justice_price}\n"
+                
                 f"Duration: "
                 f"{lab.duration if lab.duration is not None else 'Not available'}\n"
                 f"Sample Type: {lab.sample_type or 'Not available'}\n"
